@@ -29,7 +29,7 @@ public class SecurityConfig implements WebMvcConfigurer {
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
     // Inject the frontend URL from the environment
-    @Value("${app.cors.allowed-origin}")
+    @Value("${app.cors.allowed-origins}")
     private String frontendUrl;
 
     @Override
