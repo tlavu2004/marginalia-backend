@@ -2,6 +2,7 @@ package com.bookreviewhub.backend.infrastructure.account.adapter;
 
 import com.bookreviewhub.backend.domain.account.entity.Account;
 import com.bookreviewhub.backend.domain.account.repository.AccountRepository;
+import com.bookreviewhub.backend.domain.account.valueobject.AccountId;
 import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.entity.AccountEntity;
 import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.mapper.AccountJpaMapper;
 import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.repository.JpaAccountRepository;
@@ -22,21 +23,28 @@ public class JpaAccountRepositoryAdapter implements AccountRepository {
         return AccountJpaMapper.toDomain(savedEntity);
     }
 
+//    @Override
+//    public Optional<Account> findById(AccountId id) {
+//
+//    }
+
     @Override
     public Optional<Account> findByUsername(String username) {
         return jpaAccountRepository.findByUsername(username)
                 .map(AccountJpaMapper::toDomain);
     }
 
-    @Override
-    public Optional<Account> findByEmail(String email) {
-        return jpaAccountRepository.findByEmail(email)
-                .map(AccountJpaMapper::toDomain);
-    }
+//    @Override
+//    public Optional<Account> findByEmail(Email email) {
+//        return jpaAccountRepository.findByEmail(email)
+//                .map(AccountJpaMapper::toDomain);
+//    }
 
-    @Override
-    public Optional<Account> findByUsernameOrEmail(String username, String email) {
-        return jpaAccountRepository.findByUsernameOrEmail(username, email)
-                .map(AccountJpaMapper::toDomain);
-    }
+//    @Override
+//    public Optional<Account> findByUsernameOrEmail(String username, String email) {
+//        return jpaAccountRepository.findByUsernameOrEmail(username, email)
+//                .map(AccountJpaMapper::toDomain);
+//    }
+
+    // TODO: Fix inheritance functions and add combined functions
 }
