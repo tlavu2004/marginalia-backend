@@ -17,23 +17,21 @@ CREATE TABLE IF NOT EXISTS accounts (
     last_login_at DATETIME DEFAULT NULL,
     updated_at DATETIME DEFAULT NULL,
     status ENUM('ACTIVE', 'INACTIVE', 'BANNED') DEFAULT 'ACTIVE',
-    banned_at DATETIME DEFAULT NULL,
-    deactivated_at DATETIME DEFAULT NULL,
 
     CONSTRAINT uq_provider_provider_id UNIQUE (provider, provider_id),
 
     INDEX idx_created_at (created_at)
 );
 
-DELIMITER //
-CREATE TRIGGER trg_accounts_before_update
-BEFORE UPDATE ON accounts
-FOR EACH ROW
-BEGIN
-    SET NEW.updated_at = NOW();
-END;
-//
-DELIMITER ;
+--DELIMITER //
+--CREATE TRIGGER trg_accounts_before_update
+--BEFORE UPDATE ON accounts
+--FOR EACH ROW
+--BEGIN
+--    SET NEW.updated_at = NOW();
+--END;
+--//z
+--DELIMITER ;
 
 /* ACCOUNT_AVATARS */
 CREATE TABLE IF NOT EXISTS account_avatars (
