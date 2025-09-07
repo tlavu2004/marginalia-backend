@@ -1,4 +1,4 @@
-package com.bookreviewhub.backend.domain.account.valueobject;
+package com.bookreviewhub.backend.domain.account.valueobjects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.NonNull;

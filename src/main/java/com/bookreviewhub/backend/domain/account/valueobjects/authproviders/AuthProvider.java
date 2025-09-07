@@ -1,4 +1,4 @@
-package com.bookreviewhub.backend.domain.account.valueobject.authprovider;
+package com.bookreviewhub.backend.domain.account.valueobjects.authproviders;
 
 import com.bookreviewhub.backend.domain.account.enums.Provider;
 

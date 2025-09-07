@@ -1,9 +1,9 @@
-package com.bookreviewhub.backend.domain.account.entity;
+package com.bookreviewhub.backend.domain.account.entities;
 
 import com.bookreviewhub.backend.domain.account.enums.Role;
 import com.bookreviewhub.backend.domain.account.enums.Status;
-import com.bookreviewhub.backend.domain.account.valueobject.*;
-import com.bookreviewhub.backend.domain.account.valueobject.authprovider.AuthProvider;
+import com.bookreviewhub.backend.domain.account.valueobjects.*;
+import com.bookreviewhub.backend.domain.account.valueobjects.authproviders.AuthProvider;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;

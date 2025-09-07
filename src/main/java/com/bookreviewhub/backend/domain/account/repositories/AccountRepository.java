@@ -1,8 +1,8 @@
-package com.bookreviewhub.backend.domain.account.repository;
+package com.bookreviewhub.backend.domain.account.repositories;
 
-import com.bookreviewhub.backend.domain.account.entity.Account;
-import com.bookreviewhub.backend.domain.account.valueobject.AccountId;
-import com.bookreviewhub.backend.domain.account.valueobject.Email;
+import com.bookreviewhub.backend.domain.account.entities.Account;
+import com.bookreviewhub.backend.domain.account.valueobjects.AccountId;
+import com.bookreviewhub.backend.domain.account.valueobjects.Email;
 
 import java.util.Optional;
 
