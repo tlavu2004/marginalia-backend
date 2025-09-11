@@ -23,16 +23,16 @@ public record Username(String value) {
         return new Username(value);
     }
 
+    // Business methods
+    public String normalized() {
+        return value.toLowerCase();
+    }
+
     // Overrides
     @Override
     @NonNull
     public String toString() {
         return value;
-    }
-
-    // Business methods
-    public String normalized() {
-        return value.toLowerCase();
     }
 
     // Private helpers
