@@ -1,4 +1,4 @@
-package com.bookreviewhub.backend.infrastructure.security.filter;
+package com.bookreviewhub.backend.infrastructure.security.filters;
 
 import com.bookreviewhub.backend.infrastructure.security.jwt.JwtService;
 import jakarta.servlet.FilterChain;

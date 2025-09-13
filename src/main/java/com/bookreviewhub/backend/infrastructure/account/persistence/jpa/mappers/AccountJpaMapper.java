@@ -1,7 +1,7 @@
-package com.bookreviewhub.backend.infrastructure.account.persistence.jpa.mapper;
+package com.bookreviewhub.backend.infrastructure.account.persistence.jpa.mappers;
 
-import com.bookreviewhub.backend.domain.account.entity.Account;
-import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.entity.AccountEntity;
+import com.bookreviewhub.backend.domain.account.entities.Account;
+import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.entities.AccountEntity;
 
 public class AccountJpaMapper {
 

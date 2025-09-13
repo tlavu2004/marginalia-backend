@@ -1,7 +1,7 @@
-package com.bookreviewhub.backend.infrastructure;
+package com.bookreviewhub.backend.infrastructure.security.services;
 
-import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.entity.AccountEntity;
-import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.repository.JpaAccountRepository;
+import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.entities.AccountEntity;
+import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.repositories.JpaAccountRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

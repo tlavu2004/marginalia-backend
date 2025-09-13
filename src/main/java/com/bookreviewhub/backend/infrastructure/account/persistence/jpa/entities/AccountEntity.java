@@ -1,4 +1,4 @@
-package com.bookreviewhub.backend.infrastructure.account.persistence.jpa.entity;
+package com.bookreviewhub.backend.infrastructure.account.persistence.jpa.entities;
 
 import com.bookreviewhub.backend.domain.account.enums.Provider;
 import com.bookreviewhub.backend.domain.account.enums.Role;
