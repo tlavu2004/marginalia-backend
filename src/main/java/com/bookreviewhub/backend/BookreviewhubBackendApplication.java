@@ -31,7 +31,7 @@ public class BookreviewhubBackendApplication {
 
 		setIfPresent("APP_JWT_SECRET", dotenv);
 		setIfPresent("APP_JWT_EXPIRATION", dotenv);
-		setIfPresent("ALLOWED_ORIGIN", dotenv);
+		setIfPresent("ALLOWED_ORIGINS", dotenv);
 
 		SpringApplication.run(BookreviewhubBackendApplication.class, args);
 	}

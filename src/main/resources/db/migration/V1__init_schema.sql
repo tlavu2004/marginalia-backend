@@ -1,3 +1,6 @@
+-- Description: Initial schema for the book review application including accounts, books, genres, reviews, and votes.
+-- This schema supports user authentication, book management, genre categorization, review posting, and voting on reviews.
+
 /* ACCOUNTS */
 CREATE TABLE IF NOT EXISTS accounts (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -10,7 +13,6 @@ CREATE TABLE IF NOT EXISTS accounts (
     last_name VARCHAR(50) NOT NULL,
     provider ENUM('LOCAL', 'GOOGLE', 'FACEBOOK') DEFAULT 'LOCAL',
     provider_id VARCHAR(255) DEFAULT NULL,
-    avatar_id BIGINT UNSIGNED DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     last_login_at DATETIME DEFAULT NULL,
     updated_at DATETIME DEFAULT NULL,
@@ -19,12 +21,10 @@ CREATE TABLE IF NOT EXISTS accounts (
     deactivated_at DATETIME DEFAULT NULL,
 
     CONSTRAINT uq_provider_provider_id UNIQUE (provider, provider_id),
-    FOREIGN KEY (avatar_id) REFERENCES account_avatars(id) ON DELETE SET NULL,
 
     INDEX idx_created_at (created_at)
 );
 
-/* Trigger for "accounts" table */
 DELIMITER //
 CREATE TRIGGER trg_accounts_before_update
 BEFORE UPDATE ON accounts
@@ -82,7 +82,6 @@ CREATE TABLE IF NOT EXISTS books (
     INDEX idx_created_at (created_at)
 );
 
-/* Trigger for "books" table */
 DELIMITER //
 CREATE TRIGGER trg_books_before_update
 BEFORE UPDATE ON books
@@ -112,7 +111,6 @@ CREATE TABLE IF NOT EXISTS book_images (
     INDEX idx_uploaded_by_account (uploaded_by_account_id)
 );
 
-/* Trigger for "book_images" table */
 DELIMITER //
 CREATE TRIGGER trg_book_images_before_update
 BEFORE UPDATE ON book_images
@@ -138,7 +136,6 @@ CREATE TABLE IF NOT EXISTS genres (
     INDEX idx_added_by_account (added_by_account_id)
 );
 
-/* Trigger for "genres" table */
 DELIMITER //
 CREATE TRIGGER trg_genres_before_update
 BEFORE UPDATE ON genres
@@ -159,7 +156,7 @@ CREATE TABLE IF NOT EXISTS book_genres (
     FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
     FOREIGN KEY (genre_id) REFERENCES genres(id) ON DELETE CASCADE,
 
-    INDEX idx_genre_id (genre_id) /* For filtering all books in the same genre */
+    INDEX idx_genre_id (genre_id)
 );
 
 /* REVIEWS */
