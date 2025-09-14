@@ -5,7 +5,9 @@ import com.bookreviewhub.backend.domain.account.enums.Provider;
 import java.util.Optional;
 
 public sealed interface AuthProvider
-        permits LocalAuthProvider {
+        permits LocalAuthProvider,
+                GoogleAuthProvider,
+                FacebookAuthProvider {
 
     Provider getAuthProvider();
     Optional<String> getAuthProviderId();
