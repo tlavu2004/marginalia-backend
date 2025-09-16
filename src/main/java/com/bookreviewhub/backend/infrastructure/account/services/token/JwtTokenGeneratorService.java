@@ -8,6 +8,7 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 
 import java.security.Key;
+import java.time.Duration;
 import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
@@ -15,21 +16,21 @@ import java.util.Optional;
 public class JwtTokenGeneratorService implements TokenGeneratorService {
 
     private final Key signingKey;
-    private final long accessTokenValidityInMillis;
-    private final long refreshTokenValidityInMillis;
+    private final Duration accessTokenTtl;
+    private final Duration refreshTokenTtl;
     private final String issuer;
     private final String audience;
 
     public JwtTokenGeneratorService(
             final String secret,
-            final long accessTokenValidityInMillis,
-            final long refreshTokenValidityInMillis,
+            final Duration accessTokenTtl,
+            final Duration refreshTokenTtl,
             final String issuer,
             final String audience
     ) {
         this.signingKey = Keys.hmacShaKeyFor(secret.getBytes());
-        this.accessTokenValidityInMillis = accessTokenValidityInMillis;
-        this.refreshTokenValidityInMillis = refreshTokenValidityInMillis;
+        this.accessTokenTtl = accessTokenTtl;
+        this.refreshTokenTtl = refreshTokenTtl;
         this.issuer = issuer;
         this.audience = audience;
     }
@@ -42,7 +43,7 @@ public class JwtTokenGeneratorService implements TokenGeneratorService {
                 .setIssuer(issuer)
                 .setAudience(audience)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + accessTokenValidityInMillis))
+                .setExpiration(new Date(System.currentTimeMillis() + accessTokenTtl.toMillis()))
                 .signWith(signingKey, SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -54,7 +55,7 @@ public class JwtTokenGeneratorService implements TokenGeneratorService {
                 .setIssuer(issuer)
                 .setAudience(audience)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + refreshTokenValidityInMillis))
+                .setExpiration(new Date(System.currentTimeMillis() + refreshTokenTtl.toMillis()))
                 .signWith(signingKey, SignatureAlgorithm.HS256)
                 .compact();
     }

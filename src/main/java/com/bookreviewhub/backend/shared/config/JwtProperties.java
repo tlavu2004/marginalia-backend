@@ -13,8 +13,8 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "app.jwt")
 public class JwtProperties {
     private String secret;
-    private Duration accessTokenTtlMillis;
-    private Duration refreshTokenTtlMillis;
+    private Duration accessTokenTtl;
+    private Duration refreshTokenTtl;
     private String issuer;
     private String audience;
 }
