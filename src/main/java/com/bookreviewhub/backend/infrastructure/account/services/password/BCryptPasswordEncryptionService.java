@@ -1,4 +1,4 @@
-package com.bookreviewhub.backend.infrastructure.account.services;
+package com.bookreviewhub.backend.infrastructure.account.services.password;
 
 import com.bookreviewhub.backend.domain.account.services.ports.PasswordEncryptionService;
 import com.bookreviewhub.backend.domain.account.valueobjects.Password;
