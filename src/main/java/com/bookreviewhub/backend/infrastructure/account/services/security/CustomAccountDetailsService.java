@@ -1,4 +1,4 @@
-package com.bookreviewhub.backend.infrastructure.security.services;
+package com.bookreviewhub.backend.infrastructure.account.services.security;
 
 import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.entities.AccountEntity;
 import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.repositories.JpaAccountRepository;

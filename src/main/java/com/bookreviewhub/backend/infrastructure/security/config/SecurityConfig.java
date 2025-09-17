@@ -3,7 +3,7 @@ package com.bookreviewhub.backend.infrastructure.security.config;
 import com.bookreviewhub.backend.infrastructure.security.handlers.CustomAccessDeniedHandler;
 import com.bookreviewhub.backend.infrastructure.security.handlers.CustomAuthenticationEntryPoint;
 import com.bookreviewhub.backend.infrastructure.security.filters.JwtAuthenticationFilter;
-import com.bookreviewhub.backend.infrastructure.security.services.CustomAccountDetailsService;
+import com.bookreviewhub.backend.infrastructure.account.services.security.CustomAccountDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
