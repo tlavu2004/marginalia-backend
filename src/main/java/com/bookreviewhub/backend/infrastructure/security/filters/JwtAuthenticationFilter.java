@@ -1,10 +1,12 @@
 package com.bookreviewhub.backend.infrastructure.security.filters;
 
-import com.bookreviewhub.backend.infrastructure.security.jwt.JwtService;
+import com.bookreviewhub.backend.domain.account.services.ports.TokenGeneratorService;
+import com.bookreviewhub.backend.domain.account.valueobjects.AccountId;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,63 +16,67 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-    private final JwtService jwtService;
+
+    private final TokenGeneratorService tokenGeneratorService;
     private final UserDetailsService userDetailsService;
 
     @Override
     protected void doFilterInternal(
             HttpServletRequest httpServletRequest,
-            HttpServletResponse httpServletResponse,
-            FilterChain filterChain
+            @NonNull HttpServletResponse httpServletResponse,
+            @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
+
         final String authHeader = httpServletRequest.getHeader("Authorization");
-        final String jwt;
-        final String username;
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(httpServletRequest, httpServletResponse);
             return;
         }
 
-        jwt = authHeader.substring(7);
-        try {
-            username = jwtService.extractUsername(jwt);
-        } catch (Exception e) {
-            if (!httpServletResponse.isCommitted()) {
-                httpServletResponse.setStatus(httpServletResponse.SC_UNAUTHORIZED);
-                httpServletResponse.setContentType("application/json");
-                httpServletResponse.getWriter().write("{\"error\": \"Invalid JWT token\"}");
-            }
+        final String token = authHeader.substring(7);
+
+        // Extract AccountId from token
+        Optional<AccountId> accountIdOptional = tokenGeneratorService.extractAccountId(token);
+        if (accountIdOptional.isEmpty()) {
+            writeUnauthorizedResponse(httpServletResponse, "Invalid JWT token");
             return;
         }
 
-        if (
-                username != null &&
-                SecurityContextHolder.getContext().getAuthentication() == null
-        ) {
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-
-            if (jwtService.isTokenValid(jwt)) {
-                UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(
-                        userDetails,
-                        null,
-                        userDetails.getAuthorities()
-                );
-                SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
-            } else {
-                if (!httpServletResponse.isCommitted()) {
-                    httpServletResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    httpServletResponse.setContentType("application/json");
-                    httpServletResponse.getWriter().write("{\"error\": \"Invalid or expired JWT token\"}");
-                }
-                return;
-            }
+        // Check if user is already authenticated
+        if (SecurityContextHolder.getContext().getAuthentication() != null) {
+            filterChain.doFilter(httpServletRequest, httpServletResponse);
+            return;
         }
 
+        // Validate token
+        if ((!tokenGeneratorService.isTokenValid(token) || tokenGeneratorService.isTokenExpired(token))) {
+            writeUnauthorizedResponse(httpServletResponse, "Invalid or expired JWT token");
+            return;
+        }
+
+        // Load user details and set authentication
+        UserDetails userDetails = userDetailsService.loadUserByUsername(accountIdOptional.get().toString());
+        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                userDetails,
+                null,
+                userDetails.getAuthorities()
+        );
+        SecurityContextHolder.getContext().setAuthentication(authToken);
+
         filterChain.doFilter(httpServletRequest, httpServletResponse);
+    }
+
+    private void writeUnauthorizedResponse(HttpServletResponse response, String message) throws IOException {
+        if (!response.isCommitted()) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("{\"error\": \"" + message + "\"}");
+        }
     }
 }
