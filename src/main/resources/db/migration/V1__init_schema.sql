@@ -3,35 +3,38 @@
 
 /* ACCOUNTS */
 CREATE TABLE IF NOT EXISTS accounts (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL UNIQUE,
+    id BIGINT UNSIGNED NOT NULL,
+    username VARCHAR(50) NOT NULL,
     hashed_password VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL,
     role ENUM('USER', 'MODERATOR', 'ADMIN') DEFAULT 'USER',
     first_name VARCHAR(50) NOT NULL,
     middle_name VARCHAR(50) DEFAULT NULL,
     last_name VARCHAR(50) NOT NULL,
     provider ENUM('LOCAL', 'GOOGLE', 'FACEBOOK') DEFAULT 'LOCAL',
     provider_id VARCHAR(255) DEFAULT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    last_login_at DATETIME DEFAULT NULL,
-    updated_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL,
+    last_login_at TIMESTAMP DEFAULT NULL,
+    updated_at TIMESTAMP DEFAULT NULL,
     status ENUM('ACTIVE', 'INACTIVE', 'BANNED') DEFAULT 'ACTIVE',
 
-    CONSTRAINT uq_provider_provider_id UNIQUE (provider, provider_id),
+    -- Primary Key
+    CONSTRAINT pk_accounts PRIMARY KEY (id),
 
-    INDEX idx_created_at (created_at)
+    -- Unique Constraints
+    CONSTRAINT uq_accounts_username UNIQUE (username),
+    CONSTRAINT uq_accounts_email UNIQUE (email),
+    CONSTRAINT uq_accounts_provider_provider_id UNIQUE (provider, provider_id),
+
+    -- Foreign Keys
+    -- (None in this table)
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    INDEX idx_accounts_created_at (created_at)
 );
-
---DELIMITER //
---CREATE TRIGGER trg_accounts_before_update
---BEFORE UPDATE ON accounts
---FOR EACH ROW
---BEGIN
---    SET NEW.updated_at = NOW();
---END;
---//z
---DELIMITER ;
 
 /* ACCOUNT_AVATARS */
 CREATE TABLE IF NOT EXISTS account_avatars (
@@ -40,141 +43,289 @@ CREATE TABLE IF NOT EXISTS account_avatars (
     version INT UNSIGNED NOT NULL,
     url VARCHAR(1023) NOT NULL,
     source ENUM('CLOUDINARY', 'DICEBEAR', 'OAUTH2') NOT NULL DEFAULT 'CLOUDINARY',
-    uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    deleted_at DATETIME DEFAULT NULL,
+    uploaded_at TIMESTAMP NOT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
 
-    UNIQUE KEY uq_account_version (account_id, version),
-    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+    -- Primary Key
+    CONSTRAINT pk_account_avatars PRIMARY KEY (id),
 
-    INDEX idx_account_uploaded_at (account_id, uploaded_at DESC)
+    -- Unique Constraints
+    CONSTRAINT uq_account_version UNIQUE (account_id, version),
+
+    -- Foreign Keys
+    CONSTRAINT fk_account_avatars_account_id FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    INDEX idx_account_avatars_account_id_uploaded_at (account_id, uploaded_at DESC)
 );
 
-DELIMITER //
-CREATE TRIGGER trg_account_avatars_before_update
-BEFORE UPDATE ON account_avatars
-FOR EACH ROW
-BEGIN
-    SET NEW.uploaded_at = NOW();
-END;
-//
-DELIMITER ;
-
-/* BOOKS */
-CREATE TABLE IF NOT EXISTS books (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+/* BOOKS = abstract work */
+CREATE TABLE books (
+    id BIGINT UNSIGNED NOT NULL,
     title VARCHAR(255) NOT NULL,
-    author VARCHAR(255) NOT NULL,
-    published_year YEAR,
-    publisher VARCHAR(255),
-    cover_image_url VARCHAR(511) DEFAULT NULL,
     description TEXT,
-    added_by_account_id BIGINT UNSIGNED,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT NULL,
-    deleted_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP DEFAULT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
 
-    CONSTRAINT uq_title_author UNIQUE (title, author),
-    FOREIGN KEY (added_by_account_id) REFERENCES accounts(id) ON DELETE SET NULL,
+    -- Primary Key
+    CONSTRAINT pk_books PRIMARY KEY (id),
 
-    INDEX idx_added_by_account (added_by_account_id),
-    INDEX idx_created_at (created_at)
+    -- Unique Constraints
+    -- (None in this table)
+
+    -- Foreign Keys
+    -- (None in this table)
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    FULLTEXT ftx_books_title (title),
+    FULLTEXT ftx_books_description (description)
 );
 
-DELIMITER //
-CREATE TRIGGER trg_books_before_update
-BEFORE UPDATE ON books
-FOR EACH ROW
-BEGIN
-    SET NEW.updated_at = NOW();
-END;
-//
-DELIMITER ;
+/* AUTHORS = persons or organizations */
+CREATE TABLE authors (
+    id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    birth_year YEAR DEFAULT NULL,
+    death_year YEAR DEFAULT NULL,
+    bio TEXT,
+    verified BOOLEAN NOT NULL DEFAULT FALSE,
+    merged_into BIGINT UNSIGNED DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP DEFAULT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
 
-/* BOOK_IMAGES stores multiple images for each book (1-N with books) */
-CREATE TABLE IF NOT EXISTS book_images (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    -- Primary Key
+    CONSTRAINT pk_authors PRIMARY KEY (id),
+
+    -- Unique Constraints
+    -- (None in this table)
+
+    -- Foreign Keys
+    -- (None in this table)
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    FULLTEXT ftx_authors_name (name)
+);
+
+/* BOOK_AUTHORS = N-N (books <-> authors) */
+CREATE TABLE book_authors (
     book_id BIGINT UNSIGNED NOT NULL,
-    image_url VARCHAR(1024) NOT NULL,
-    type ENUM('COVER', 'ILLUSTRATION', 'AUTHOR', 'OTHER') DEFAULT 'OTHER',
-    uploaded_by_account_id BIGINT UNSIGNED,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT NULL,
-    deleted_at DATETIME DEFAULT NULL,
+    author_id BIGINT UNSIGNED NOT NULL,
+    role ENUM('AUTHOR','COAUTHOR','COMPILER') DEFAULT 'AUTHOR',
 
-    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
-    FOREIGN KEY (uploaded_by_account_id) REFERENCES accounts(id) ON DELETE SET NULL,
+    -- Primary Key
+    CONSTRAINT pk_book_authors PRIMARY KEY (book_id, author_id),
 
-    INDEX idx_book_id (book_id),
-    INDEX idx_type (type),
-    INDEX idx_uploaded_by_account (uploaded_by_account_id)
+    -- Unique Constraints
+    -- (None in this table)
+
+    -- Foreign Keys
+    CONSTRAINT fk_book_authors_book_id FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+    CONSTRAINT fk_book_authors_author_id FOREIGN KEY (author_id) REFERENCES authors(id) ON DELETE CASCADE
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    -- (None in this table)
 );
 
-DELIMITER //
-CREATE TRIGGER trg_book_images_before_update
-BEFORE UPDATE ON book_images
-FOR EACH ROW
-BEGIN
-    SET NEW.updated_at = NOW();
-END;
-//
-DELIMITER ;
+/* EDITIONS = specific manifestation of a book */
+CREATE TABLE editions (
+    id BIGINT UNSIGNED NOT NULL,
+    book_id BIGINT UNSIGNED NOT NULL,
+    isbn VARCHAR(20) DEFAULT NULL,
+    publisher VARCHAR(255),
+    published_year YEAR,
+    language VARCHAR(50) DEFAULT NULL,
+    format ENUM('PAPERBACK','HARDCOVER','EBOOK','AUDIOBOOK') DEFAULT 'PAPERBACK',
+
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP DEFAULT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
+
+    -- Primary Key
+    CONSTRAINT pk_editions PRIMARY KEY (id),
+
+    -- Unique Constraints
+    CONSTRAINT uq_editions_isbn UNIQUE (isbn),
+
+    -- Foreign Keys
+    CONSTRAINT fk_editions_book_id FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    -- (None in this table)
+);
+
+/* EDITION_IMAGES = multiple supplementary images per edition */
+CREATE TABLE edition_images (
+    id BIGINT UNSIGNED NOT NULL,
+    edition_id BIGINT UNSIGNED NOT NULL,
+    image_url VARCHAR(1024) NOT NULL,
+    type ENUM('PREVIEW','ILLUSTRATION','AUTHOR','OTHER') DEFAULT 'OTHER',
+
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP DEFAULT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
+
+    -- Primary Key
+    CONSTRAINT pk_edition_images PRIMARY KEY (id),
+
+    -- Unique Constraints
+    -- (None in this table)
+
+    -- Foreign Keys
+    CONSTRAINT fk_edition_images_edition_id FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    -- (None in this table)
+);
+
+/* EDITION_AVATARS = main cover/avatar per edition (1-1 or latest version) */
+CREATE TABLE edition_avatars (
+    id BIGINT UNSIGNED AUTO_INCREMENT,
+    edition_id BIGINT UNSIGNED NOT NULL,
+    version INT UNSIGNED NOT NULL,
+    url VARCHAR(1024) NOT NULL,
+
+    uploaded_at TIMESTAMP NOT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
+
+    -- Primary Key
+    CONSTRAINT pk_edition_avatars PRIMARY KEY (id),
+
+    -- Unique Constraints
+    CONSTRAINT uq_edition_avatar_version UNIQUE (edition_id, version),
+
+    -- Foreign Keys
+    CONSTRAINT fk_edition_avatars_edition_id FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    -- (None in this table)
+);
+
+/* EDITION_AUTHORS = contributors tied to a specific edition */
+CREATE TABLE edition_authors (
+    edition_id BIGINT UNSIGNED NOT NULL,
+    author_id BIGINT UNSIGNED NOT NULL,
+    role ENUM('AUTHOR','EDITOR','TRANSLATOR','ILLUSTRATOR') DEFAULT 'AUTHOR',
+
+    -- Primary Key
+    CONSTRAINT pk_edition_authors PRIMARY KEY (edition_id, author_id, role),
+
+    -- Unique Constraints
+    -- (None in this table)
+
+    -- Foreign Keys
+    CONSTRAINT fk_edition_authors_edition_id FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE,
+    CONSTRAINT fk_edition_authors_author_id FOREIGN KEY (author_id) REFERENCES authors(id) ON DELETE CASCADE
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    -- (None in this table)
+);
 
 /* GENRES */
 CREATE TABLE IF NOT EXISTS genres (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL,
+    id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(255) NOT NULL,
     added_by_account_id BIGINT UNSIGNED,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT NULL,
-    deleted_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP DEFAULT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
 
-    FOREIGN KEY (added_by_account_id) REFERENCES accounts(id) ON DELETE SET NULL,
+    -- Primary Key
+    CONSTRAINT pk_genres PRIMARY KEY (id),
 
-    INDEX idx_created_at (created_at),
-    INDEX idx_added_by_account (added_by_account_id)
+    -- Unique Constraints
+    CONSTRAINT uq_genre_name UNIQUE (name),
+
+    -- Foreign Keys
+    CONSTRAINT fk_genres_added_by_account_id FOREIGN KEY (added_by_account_id) REFERENCES accounts(id) ON DELETE SET NULL,
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    INDEX idx_genres_created_at (created_at),
+    INDEX idx_genres_added_by_account_id (added_by_account_id)
 );
-
-DELIMITER //
-CREATE TRIGGER trg_genres_before_update
-BEFORE UPDATE ON genres
-FOR EACH ROW
-BEGIN
-    SET NEW.updated_at = NOW();
-END;
-//
-DELIMITER ;
 
 /* BOOK_GENRES (N-N relationship)*/
 CREATE TABLE IF NOT EXISTS book_genres (
     book_id BIGINT UNSIGNED,
     genre_id BIGINT UNSIGNED,
-    deleted_at DATETIME DEFAULT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
 
-    PRIMARY KEY (book_id, genre_id),
-    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
-    FOREIGN KEY (genre_id) REFERENCES genres(id) ON DELETE CASCADE,
+    -- Primary Key
+    CONSTRAINT pk_book_genres PRIMARY KEY (book_id, genre_id),
 
-    INDEX idx_genre_id (genre_id)
+    -- Unique Constraints
+    -- (None in this table)
+
+    -- Foreign Keys
+    CONSTRAINT fk_book_genres_book_id FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+    CONSTRAINT fk_book_genres_genre_id FOREIGN KEY (genre_id) REFERENCES genres(id) ON DELETE CASCADE,
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    INDEX idx_book_genres_genre_id (genre_id)
 );
 
 /* REVIEWS */
 CREATE TABLE IF NOT EXISTS reviews (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id BIGINT UNSIGNED NOT NULL,
     content TEXT,
     rating TINYINT UNSIGNED CHECK (rating BETWEEN 1 AND 5),
     reviewer_id BIGINT UNSIGNED NOT NULL,
     book_id BIGINT UNSIGNED NOT NULL,
     previous_review_id BIGINT UNSIGNED DEFAULT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    deleted_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
 
-    FOREIGN KEY (reviewer_id) REFERENCES accounts(id) ON DELETE CASCADE,
-    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
-    FOREIGN KEY (previous_review_id) REFERENCES reviews(id) ON DELETE SET NULL,
+    -- Primary Key
+    CONSTRAINT pk_reviews PRIMARY KEY (id),
 
-    INDEX idx_account_book_time (reviewer_id, book_id, created_at DESC),
-    INDEX idx_book_id (book_id),
-    INDEX idx_reviewer_id (reviewer_id)
+    -- Unique Constraints
+    -- (None in this table)
+
+    -- Foreign Keys
+    CONSTRAINT fk_reviews_reviewer_id FOREIGN KEY (reviewer_id) REFERENCES accounts(id) ON DELETE CASCADE,
+    CONSTRAINT fk_reviews_book_id FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+    CONSTRAINT fk_reviews_previous_review_id FOREIGN KEY (previous_review_id) REFERENCES reviews(id) ON DELETE SET NULL,
+
+    -- Check Constraints
+    -- (None in this table)
+
+    -- Indexes
+    INDEX idx_reviews_account_book_time (reviewer_id, book_id, created_at DESC),
+    INDEX idx_reviews_book_id (book_id),
+    INDEX idx_reviews_reviewer_id (reviewer_id),
+
+    FULLTEXT ftx_reviews_content (content)
 );
 
 /* REVIEW_VOTES (N-N relationship) */
@@ -182,13 +333,23 @@ CREATE TABLE IF NOT EXISTS review_votes (
     review_id BIGINT UNSIGNED,
     account_id BIGINT UNSIGNED,
     vote_type ENUM('UPVOTE', 'DOWNVOTE'),
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    deleted_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL,
+    deleted_at TIMESTAMP DEFAULT NULL,
 
-    PRIMARY KEY (review_id, account_id),
-    FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE,
-    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+    -- Primary Key
+    CONSTRAINT pk_review_votes PRIMARY KEY (review_id, account_id),
 
-    INDEX idx_account_id (account_id),
-    INDEX idx_created_at (created_at)
+    -- Unique Constraints
+    -- (None in this table)
+
+    -- Foreign Keys
+    CONSTRAINT fk_review_votes_review_id FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE,
+    CONSTRAINT fk_review_votes_account_id FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+
+    -- Check Constraints
+    CONSTRAINT chk_vote_type CHECK (vote_type IN ('UPVOTE', 'DOWNVOTE')),
+
+    -- Indexes
+    INDEX idx_review_votes_account_id (account_id),
+    INDEX idx_review_votes_created_at (created_at)
 );
