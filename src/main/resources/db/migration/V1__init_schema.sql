@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS accounts (
     last_name VARCHAR(50) NOT NULL,
     provider ENUM('LOCAL', 'GOOGLE', 'FACEBOOK') DEFAULT 'LOCAL',
     provider_id VARCHAR(255) DEFAULT NULL,
+    avatar_id BIGINT UNSIGNED DEFAULT NULL,
     created_at TIMESTAMP NOT NULL,
     last_login_at TIMESTAMP DEFAULT NULL,
     updated_at TIMESTAMP DEFAULT NULL,
@@ -38,7 +39,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 
 /* ACCOUNT_AVATARS */
 CREATE TABLE IF NOT EXISTS account_avatars (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id BIGINT UNSIGNED NOT NULL,
     account_id BIGINT UNSIGNED NOT NULL,
     version INT UNSIGNED NOT NULL,
     url VARCHAR(1023) NOT NULL,
@@ -63,9 +64,10 @@ CREATE TABLE IF NOT EXISTS account_avatars (
 );
 
 /* BOOKS = abstract work */
-CREATE TABLE books (
+CREATE TABLE IF NOT EXISTS books (
     id BIGINT UNSIGNED NOT NULL,
     title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255),
     description TEXT,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP DEFAULT NULL,
@@ -84,14 +86,18 @@ CREATE TABLE books (
     -- (None in this table)
 
     -- Indexes
+    INDEX idx_books_created_at (created_at),
+    INDEX idx_books_slug (slug),
+
     FULLTEXT ftx_books_title (title),
     FULLTEXT ftx_books_description (description)
 );
 
 /* AUTHORS = persons or organizations */
-CREATE TABLE authors (
+CREATE TABLE IF NOT EXISTS authors (
     id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(255) NOT NULL,
+    slug VARCHAR(255),
     birth_year YEAR DEFAULT NULL,
     death_year YEAR DEFAULT NULL,
     bio TEXT,
@@ -108,17 +114,22 @@ CREATE TABLE authors (
     -- (None in this table)
 
     -- Foreign Keys
-    -- (None in this table)
+    CONSTRAINT fk_authors_merged_into FOREIGN KEY (merged_into) REFERENCES authors(id) ON DELETE SET NULL,
 
     -- Check Constraints
     -- (None in this table)
 
     -- Indexes
-    FULLTEXT ftx_authors_name (name)
+    INDEX idx_authors_created_at (created_at),
+    INDEX idx_authors_slug (slug),
+    INDEX idx_authors_verified (verified),
+
+    FULLTEXT ftx_authors_name (name),
+    FULLTEXT ftx_authors_bio (bio)
 );
 
 /* BOOK_AUTHORS = N-N (books <-> authors) */
-CREATE TABLE book_authors (
+CREATE TABLE IF NOT EXISTS book_authors (
     book_id BIGINT UNSIGNED NOT NULL,
     author_id BIGINT UNSIGNED NOT NULL,
     role ENUM('AUTHOR','COAUTHOR','COMPILER') DEFAULT 'AUTHOR',
@@ -137,14 +148,16 @@ CREATE TABLE book_authors (
     -- (None in this table)
 
     -- Indexes
-    -- (None in this table)
+    INDEX idx_book_authors_book_id (book_id),
+    INDEX idx_book_authors_author_id (author_id)
 );
 
 /* EDITIONS = specific manifestation of a book */
-CREATE TABLE editions (
+CREATE TABLE IF NOT EXISTS editions (
     id BIGINT UNSIGNED NOT NULL,
     book_id BIGINT UNSIGNED NOT NULL,
     isbn VARCHAR(20) DEFAULT NULL,
+    avatar_id BIGINT UNSIGNED DEFAULT NULL,
     publisher VARCHAR(255),
     published_year YEAR,
     language VARCHAR(50) DEFAULT NULL,
@@ -164,17 +177,17 @@ CREATE TABLE editions (
     CONSTRAINT fk_editions_book_id FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE
 
     -- Check Constraints
-    -- (None in this table)
+    CONSTRAINT chk_editions_isbn_not_empty CHECK (isbn IS NULL OR isbn <> '');
 
     -- Indexes
     -- (None in this table)
 );
 
 /* EDITION_IMAGES = multiple supplementary images per edition */
-CREATE TABLE edition_images (
+CREATE TABLE IF NOT EXISTS edition_images (
     id BIGINT UNSIGNED NOT NULL,
     edition_id BIGINT UNSIGNED NOT NULL,
-    image_url VARCHAR(1024) NOT NULL,
+    image_url VARCHAR(1023) NOT NULL,
     type ENUM('PREVIEW','ILLUSTRATION','AUTHOR','OTHER') DEFAULT 'OTHER',
 
     created_at TIMESTAMP NOT NULL,
@@ -188,7 +201,7 @@ CREATE TABLE edition_images (
     -- (None in this table)
 
     -- Foreign Keys
-    CONSTRAINT fk_edition_images_edition_id FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE
+    CONSTRAINT fk_edition_images_edition_id FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE,
 
     -- Check Constraints
     -- (None in this table)
@@ -198,12 +211,11 @@ CREATE TABLE edition_images (
 );
 
 /* EDITION_AVATARS = main cover/avatar per edition (1-1 or latest version) */
-CREATE TABLE edition_avatars (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS edition_avatars (
+    id BIGINT UNSIGNED NOT NULL,
     edition_id BIGINT UNSIGNED NOT NULL,
     version INT UNSIGNED NOT NULL,
-    url VARCHAR(1024) NOT NULL,
-
+    url VARCHAR(1023) NOT NULL,
     uploaded_at TIMESTAMP NOT NULL,
     deleted_at TIMESTAMP DEFAULT NULL,
 
@@ -224,10 +236,10 @@ CREATE TABLE edition_avatars (
 );
 
 /* EDITION_AUTHORS = contributors tied to a specific edition */
-CREATE TABLE edition_authors (
+CREATE TABLE IF NOT EXISTS edition_authors (
     edition_id BIGINT UNSIGNED NOT NULL,
     author_id BIGINT UNSIGNED NOT NULL,
-    role ENUM('AUTHOR','EDITOR','TRANSLATOR','ILLUSTRATOR') DEFAULT 'AUTHOR',
+    role ENUM('EDITOR','TRANSLATOR','ILLUSTRATOR') DEFAULT 'EDITOR',
 
     -- Primary Key
     CONSTRAINT pk_edition_authors PRIMARY KEY (edition_id, author_id, role),
@@ -265,45 +277,46 @@ CREATE TABLE IF NOT EXISTS genres (
     CONSTRAINT fk_genres_added_by_account_id FOREIGN KEY (added_by_account_id) REFERENCES accounts(id) ON DELETE SET NULL,
 
     -- Check Constraints
-    -- (None in this table)
+    ADD CONSTRAINT chk_genres_name_lower CHECK (name = LOWER(name));
 
     -- Indexes
     INDEX idx_genres_created_at (created_at),
     INDEX idx_genres_added_by_account_id (added_by_account_id)
 );
 
-/* BOOK_GENRES (N-N relationship)*/
-CREATE TABLE IF NOT EXISTS book_genres (
-    book_id BIGINT UNSIGNED,
+/* EDITION_GENRES (N-N relationship)*/
+CREATE TABLE IF NOT EXISTS edition_genres (
+    edition_id BIGINT UNSIGNED,
     genre_id BIGINT UNSIGNED,
-    deleted_at TIMESTAMP DEFAULT NULL,
 
     -- Primary Key
-    CONSTRAINT pk_book_genres PRIMARY KEY (book_id, genre_id),
+    CONSTRAINT pk_edition_genres PRIMARY KEY (edition_id, genre_id),
 
     -- Unique Constraints
     -- (None in this table)
 
     -- Foreign Keys
-    CONSTRAINT fk_book_genres_book_id FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
-    CONSTRAINT fk_book_genres_genre_id FOREIGN KEY (genre_id) REFERENCES genres(id) ON DELETE CASCADE,
+    CONSTRAINT fk_edition_genres_edition_id FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE,
+    CONSTRAINT fk_edition_genres_genre_id FOREIGN KEY (genre_id) REFERENCES genres(id) ON DELETE CASCADE,
 
     -- Check Constraints
     -- (None in this table)
 
     -- Indexes
-    INDEX idx_book_genres_genre_id (genre_id)
+    INDEX idx_edition_genres_edition_id (edition_id),
+    INDEX idx_edition_genres_genre_id (genre_id)
 );
 
 /* REVIEWS */
 CREATE TABLE IF NOT EXISTS reviews (
     id BIGINT UNSIGNED NOT NULL,
     content TEXT,
-    rating TINYINT UNSIGNED CHECK (rating BETWEEN 1 AND 5),
+    rating TINYINT UNSIGNED CHECK (rating BETWEEN 1 AND 5) NOT NULL,
     reviewer_id BIGINT UNSIGNED NOT NULL,
-    book_id BIGINT UNSIGNED NOT NULL,
+    edition_id BIGINT UNSIGNED NOT NULL,
     previous_review_id BIGINT UNSIGNED DEFAULT NULL,
     created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP DEFAULT NULL,
     deleted_at TIMESTAMP DEFAULT NULL,
 
     -- Primary Key
@@ -314,15 +327,15 @@ CREATE TABLE IF NOT EXISTS reviews (
 
     -- Foreign Keys
     CONSTRAINT fk_reviews_reviewer_id FOREIGN KEY (reviewer_id) REFERENCES accounts(id) ON DELETE CASCADE,
-    CONSTRAINT fk_reviews_book_id FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+    CONSTRAINT fk_reviews_edition_id FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE,
     CONSTRAINT fk_reviews_previous_review_id FOREIGN KEY (previous_review_id) REFERENCES reviews(id) ON DELETE SET NULL,
 
     -- Check Constraints
     -- (None in this table)
 
     -- Indexes
-    INDEX idx_reviews_account_book_time (reviewer_id, book_id, created_at DESC),
-    INDEX idx_reviews_book_id (book_id),
+    INDEX idx_reviews_reviewer_id_edition_id_created_at (reviewer_id, edition_id, created_at DESC),
+    INDEX idx_reviews_edition_id (edition_id),
     INDEX idx_reviews_reviewer_id (reviewer_id),
 
     FULLTEXT ftx_reviews_content (content)
@@ -334,7 +347,7 @@ CREATE TABLE IF NOT EXISTS review_votes (
     account_id BIGINT UNSIGNED,
     vote_type ENUM('UPVOTE', 'DOWNVOTE'),
     created_at TIMESTAMP NOT NULL,
-    deleted_at TIMESTAMP DEFAULT NULL,
+    updated_at TIMESTAMP DEFAULT NULL,
 
     -- Primary Key
     CONSTRAINT pk_review_votes PRIMARY KEY (review_id, account_id),
@@ -347,9 +360,9 @@ CREATE TABLE IF NOT EXISTS review_votes (
     CONSTRAINT fk_review_votes_account_id FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
 
     -- Check Constraints
-    CONSTRAINT chk_vote_type CHECK (vote_type IN ('UPVOTE', 'DOWNVOTE')),
+    -- (None in this table)
 
     -- Indexes
-    INDEX idx_review_votes_account_id (account_id),
-    INDEX idx_review_votes_created_at (created_at)
+    INDEX idx_review_votes_review_id_created_at (review_id, created_at DESC),
+    INDEX idx_review_votes_account_id (account_id)
 );
