@@ -1,7 +1,7 @@
 package com.bookreviewhub.backend.application.account.service;
 
 import com.bookreviewhub.backend.domain.account.entity.Account;
-import com.bookreviewhub.backend.domain.account.repository.AccountRepository;
+import com.bookreviewhub.backend.domain.account.repositories.AccountRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
