@@ -1,4 +1,4 @@
-package com.bookreviewhub.backend.infrastructure.security.handler;
+package com.bookreviewhub.backend.infrastructure.security.handlers;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

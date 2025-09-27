@@ -16,6 +16,7 @@ import java.util.HashMap;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
     private ResponseEntity<ErrorResponse> buildErrorResponse(HttpStatus status, String message, String path) {
         return ResponseEntity.status(status).body(ErrorResponse.of(status, message, path));
     }

@@ -1,9 +1,9 @@
-package com.bookreviewhub.backend.infrastructure.config;
+package com.bookreviewhub.backend.infrastructure.security.config;
 
-import com.bookreviewhub.backend.infrastructure.security.handler.CustomAccessDeniedHandler;
-import com.bookreviewhub.backend.infrastructure.security.handler.CustomAuthenticationEntryPoint;
-import com.bookreviewhub.backend.infrastructure.security.filter.JwtAuthenticationFilter;
-import com.bookreviewhub.backend.infrastructure.CustomAccountDetailsService;
+import com.bookreviewhub.backend.infrastructure.security.handlers.CustomAccessDeniedHandler;
+import com.bookreviewhub.backend.infrastructure.security.handlers.CustomAuthenticationEntryPoint;
+import com.bookreviewhub.backend.infrastructure.security.filters.JwtAuthenticationFilter;
+import com.bookreviewhub.backend.infrastructure.account.services.security.CustomAccountDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -29,7 +29,7 @@ public class SecurityConfig implements WebMvcConfigurer {
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
     // Inject the frontend URL from the environment
-    @Value("${app.cors.allowed-origin}")
+    @Value("${app.cors.allowed-origins}")
     private String frontendUrl;
 
     @Override

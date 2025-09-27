@@ -1,11 +1,17 @@
 package com.bookreviewhub.backend.application.auth.service;
 
-import com.bookreviewhub.backend.infrastructure.user.entity.UserEntity;
-import com.bookreviewhub.backend.infrastructure.security.jwt.JwtService;
+import com.bookreviewhub.backend.application.account.service.AccountService;
 import com.bookreviewhub.backend.application.auth.dto.request.RegisterRequest;
 import com.bookreviewhub.backend.application.auth.dto.request.LoginRequest;
+import com.bookreviewhub.backend.application.auth.dto.response.AuthResponse;
+import com.bookreviewhub.backend.domain.account.entity.Account;
+import com.bookreviewhub.backend.domain.account.enums.Provider;
+import com.bookreviewhub.backend.domain.account.enums.Role;
+import com.bookreviewhub.backend.domain.account.enums.Status;
+import com.bookreviewhub.backend.infrastructure.security.jwt.JwtService;
+import com.bookreviewhub.backend.shared.constant.SuccessCode;
+import lombok.extern.slf4j.Slf4j;
 import com.bookreviewhub.backend.shared.dto.response.SuccessResponse;
-import com.bookreviewhub.backend.infrastructure.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -15,51 +21,48 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-    private final UserRepository userRepository;
+
+    // private final JpaAccountRepository jpaAccountRepository;
+    private final AccountService accountService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
-    public SuccessResponse<Void> register(RegisterRequest registerRequest) {
-        // Check if username or email already exists
-        if (userRepository.findByUsername(registerRequest.getUsername()).isPresent()) {
-            throw new IllegalArgumentException("Username is already taken");
-        }
-        if (userRepository.findByEmail(registerRequest.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("Email is already registered");
-        }
+    public SuccessResponse<Void> register(RegisterRequest registerRequest, String path) {
+        accountService.ensureAccountDoesNotExist(
+                registerRequest.getUsername(),
+                registerRequest.getEmail()
+        );
 
-        // Create new User entity
-        UserEntity userEntity = UserEntity.builder()
+        // TODO: Validate avatar URL if necessary
+
+        Account account = Account.builder()
                 .username(registerRequest.getUsername())
-                .password(passwordEncoder.encode(registerRequest.getPassword()))
+                .hashedPassword(passwordEncoder.encode(registerRequest.getPassword()))
                 .email(registerRequest.getEmail())
-                .role(UserEntity.Role.USER)
+                .role(Role.USER)
                 .firstName(registerRequest.getFirstName())
                 .middleName(registerRequest.getMiddleName())
                 .lastName(registerRequest.getLastName())
+                .provider(Provider.LOCAL)
+                //.avatarId(registerRequest.getAvatarId())
                 .createdAt(LocalDateTime.now())
-                .status(UserEntity.Status.ACTIVE)
+                .status(Status.ACTIVE)
                 .build();
 
-        userRepository.save(userEntity);
+        Account savedAccount = accountService.save(account);
 
-        return SuccessResponse.<Void>builder()
-                .timestamp(LocalDateTime.now())
-                .status(201)
-                .message("User registered successfully!")
-                .data(null)
-                .build();
+        log.info("New user registered with ID: {}", savedAccount.getId());
+
+        return SuccessResponse.created(SuccessCode.REGISTER_SUCCESS, path,null);
     }
 
-    private final JwtService jwtService;
-
-    public SuccessResponse<Map<String, String>> login(LoginRequest loginRequest) {
+    public SuccessResponse<AuthResponse> login(LoginRequest loginRequest, String path) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginRequest.getUsername(),
@@ -70,14 +73,10 @@ public class AuthService {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String jwt = jwtService.generateToken(loginRequest.getUsername());
 
-        Map<String, String> responseData = new HashMap<>();
-        responseData.put("token", jwt);
-
-        return SuccessResponse.<Map<String, String>>builder()
-                .timestamp(LocalDateTime.now())
-                .status(200)
-                .message("Login successful!")
-                .data(responseData)
+        AuthResponse authResponse = AuthResponse.builder()
+                .accessToken(jwt)
                 .build();
+
+        return SuccessResponse.ok(SuccessCode.LOGIN_SUCCESS, path, authResponse);
     }
 }
