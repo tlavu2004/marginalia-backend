@@ -39,6 +39,10 @@ public class AccountPermissionValidatorImpl implements AccountPermissionValidato
         if (!actor.getRole().isAdmin()) {
             throw new PermissionDeniedException("Only admins can unban accounts.");
         }
+
+        if (!target.getStatus().isBanned()) {
+            throw new InvalidAccountStateException("Target account is not banned.");
+        }
     }
 
     @Override
