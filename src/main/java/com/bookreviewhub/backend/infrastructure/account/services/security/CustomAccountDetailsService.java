@@ -1,7 +1,7 @@
 package com.bookreviewhub.backend.infrastructure.account.services.security;
 
 import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.entities.AccountEntity;
-import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.repositories.JpaAccountRepository;
+import com.bookreviewhub.backend.infrastructure.account.persistence.jpa.repositories.SpringDataAccountRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -14,11 +14,11 @@ import java.util.Collections;
 @Service
 @RequiredArgsConstructor
 public class CustomAccountDetailsService implements UserDetailsService {
-    private final JpaAccountRepository jpaAccountRepository;
+    private final SpringDataAccountRepository springDataAccountRepository;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException{
-        AccountEntity accountEntity = jpaAccountRepository.findByUsername(username)
+        AccountEntity accountEntity = springDataAccountRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
 
         return org.springframework.security.core.userdetails.User

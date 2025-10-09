@@ -8,10 +8,19 @@ import com.bookreviewhub.backend.domain.account.valueobjects.Username;
 import java.util.Optional;
 
 public interface AccountRepository {
+
+    // Find methods
     Optional<Account> findById(AccountId id);
-    Optional<Account> findByUsername(String username);
+    Optional<Account> findByUsername(Username username);
     Optional<Account> findByEmail(Email email);
     Optional<Account> findByUsernameOrEmail(Username username, Email email);
+
+    // Existence check methods
+    boolean existsById(AccountId id);
+    boolean existsByUsername(Username username);
+    boolean existsByEmail(Email email);
+
+    // Persistence methods
     Account save(Account account);
     void delete(AccountId id);
 }

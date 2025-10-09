@@ -5,8 +5,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface JpaAccountRepository extends JpaRepository<AccountEntity, Long> {
+public interface SpringDataAccountRepository extends JpaRepository<AccountEntity, Long> {
+
+    // Find methods
     Optional<AccountEntity> findByUsername(String username);
     Optional<AccountEntity> findByEmail(String email);
     Optional<AccountEntity> findByUsernameOrEmail(String username, String email);
+
+    // Existence check methods
+    boolean existsByUsername(String username);
+    boolean existsByEmail(String email);
 }
