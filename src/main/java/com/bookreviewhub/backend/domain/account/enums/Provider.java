@@ -9,11 +9,11 @@ public enum Provider {
         return this == LOCAL;
     }
 
-    public  boolean isGoogle() {
+    public boolean isGoogle() {
         return this == GOOGLE;
     }
 
-    public  boolean isFacebook() {
+    public boolean isFacebook() {
         return this == FACEBOOK;
     }
 
