@@ -69,7 +69,6 @@ public class JpaAccountRepositoryAdapter implements AccountRepository {
 
     @Override
     public void delete(AccountId id) {
-
         springDataAccountRepository.deleteById(id.value());
     }
 }

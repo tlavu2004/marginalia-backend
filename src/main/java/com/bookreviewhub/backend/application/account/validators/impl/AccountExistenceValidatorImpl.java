@@ -18,7 +18,7 @@ public class AccountExistenceValidatorImpl implements AccountExistenceValidator 
     public void validateAccountExists(AccountId accountId) {
         if (!accountRepository.existsById(accountId)) {
             throw new ResourceNotFoundException(
-                    String.format("Account with ID %s does not found.", accountId.value())
+                    String.format("Account with ID %s was not found.", accountId.value())
             );
         }
     }
