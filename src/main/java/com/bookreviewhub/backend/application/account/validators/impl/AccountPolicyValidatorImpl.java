@@ -22,7 +22,7 @@ public class AccountPolicyValidatorImpl implements AccountPolicyValidator {
     public void validateNotLastAdmin(Account actor) {
         if (actor.getRole().isAdmin()) {
             long adminCount = accountRepository.countByRole(Role.ADMIN);
-            if (adminCount <= 1 && !actor.getRole().isAdmin()) {
+            if (adminCount <= 1) {
                 throw new IllegalStateException("Cannot perform this action. At least one admin must remain.");
             }
         }
@@ -31,7 +31,7 @@ public class AccountPolicyValidatorImpl implements AccountPolicyValidator {
     public void validateNotLastModerator(Account actor) {
         if (actor.getRole().isModerator()) {
             long moderatorCount = accountRepository.countByRole(Role.MODERATOR);
-            if (moderatorCount <= 1 && !actor.getRole().isModerator()) {
+            if (moderatorCount <= 1) {
                 throw new IllegalStateException("Cannot perform this action. At least one moderator must remain.");
             }
         }

@@ -5,7 +5,9 @@ import com.bookreviewhub.backend.domain.account.enums.Role;
 import com.bookreviewhub.backend.domain.account.repositories.AccountRepository;
 import com.bookreviewhub.backend.domain.account.services.validators.interfaces.AccountDomainValidator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
+@Service
 @RequiredArgsConstructor
 public class AccountDomainService {
 
