@@ -19,6 +19,7 @@ public class AccountPolicyValidatorImpl implements AccountPolicyValidator {
     // @Override
     // public void validateAgeRequirement(Account account) {}
 
+    @Override
     public void validateNotLastAdmin(Account actor) {
         if (actor.getRole().isAdmin()) {
             long adminCount = accountRepository.countByRole(Role.ADMIN);
@@ -28,6 +29,7 @@ public class AccountPolicyValidatorImpl implements AccountPolicyValidator {
         }
     }
 
+    @Override
     public void validateNotLastModerator(Account actor) {
         if (actor.getRole().isModerator()) {
             long moderatorCount = accountRepository.countByRole(Role.MODERATOR);
