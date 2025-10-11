@@ -145,7 +145,7 @@ public class Account {
 
     public void unban() {
         if (this.status != Status.BANNED) {
-            throw new IllegalStateException("Account is already unbanned.");
+            throw new IllegalStateException("Account is not banned.");
         }
 
         this.status = Status.ACTIVE;
