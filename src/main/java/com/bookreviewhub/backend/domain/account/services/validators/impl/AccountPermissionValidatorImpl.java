@@ -17,7 +17,7 @@ public class AccountPermissionValidatorImpl implements AccountPermissionValidato
         }
 
         if (actor.getStatus().isActive()) {
-            throw new InvalidAccountStateException("Target account is already active.");
+            throw new InvalidAccountStateException("The account is already active.");
         }
     }
 
@@ -28,7 +28,7 @@ public class AccountPermissionValidatorImpl implements AccountPermissionValidato
         }
 
         if (actor.getStatus().isInactive()) {
-            throw new InvalidAccountStateException("Target account is already inactive.");
+            throw new InvalidAccountStateException("The account is already inactive.");
         }
     }
 
