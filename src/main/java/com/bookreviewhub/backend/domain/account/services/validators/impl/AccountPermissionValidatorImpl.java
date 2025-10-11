@@ -5,20 +5,29 @@ import com.bookreviewhub.backend.domain.account.enums.Role;
 import com.bookreviewhub.backend.domain.account.exceptions.InvalidAccountStateException;
 import com.bookreviewhub.backend.domain.account.services.validators.interfaces.AccountPermissionValidator;
 import com.bookreviewhub.backend.shared.exceptions.PermissionDeniedException;
+import org.springframework.stereotype.Service;
 
-
+@Service
 public class AccountPermissionValidatorImpl implements AccountPermissionValidator {
 
     @Override
-    public void validateActivationPermission(Account actor, Account target) {
-        if (target.getStatus().isActive()) {
+    public void validateActivationPermission(Account actor) {
+        if (actor.getStatus().isBanned()) {
+            throw new PermissionDeniedException("Banned accounts cannot be activated.");
+        }
+
+        if (actor.getStatus().isActive()) {
             throw new InvalidAccountStateException("Target account is already active.");
         }
     }
 
     @Override
-    public void validateDeactivationPermission(Account actor, Account target) {
-        if (target.getStatus().isInactive()) {
+    public void validateDeactivationPermission(Account actor) {
+        if (actor.getStatus().isBanned()) {
+            throw new PermissionDeniedException("Banned accounts cannot be deactivated.");
+        }
+
+        if (actor.getStatus().isInactive()) {
             throw new InvalidAccountStateException("Target account is already inactive.");
         }
     }
@@ -27,6 +36,10 @@ public class AccountPermissionValidatorImpl implements AccountPermissionValidato
     public void validateBanPermission(Account actor, Account target) {
         if (!actor.getRole().isAdmin()) {
             throw new PermissionDeniedException("Only admins can ban accounts.");
+        }
+
+        if (target.equals(actor)) {
+            throw new PermissionDeniedException("Admins cannot ban their own account.");
         }
 
         if (target.getStatus().isBanned()) {

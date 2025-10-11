@@ -8,7 +8,9 @@ import com.bookreviewhub.backend.domain.account.valueobjects.Username;
 import com.bookreviewhub.backend.shared.exceptions.DuplicateResourceException;
 import com.bookreviewhub.backend.shared.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
+@Service
 @RequiredArgsConstructor
 public class AccountExistenceValidatorImpl implements AccountExistenceValidator {
 

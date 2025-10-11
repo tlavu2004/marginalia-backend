@@ -5,8 +5,8 @@ import com.bookreviewhub.backend.domain.account.enums.Role;
 
 public interface AccountPermissionValidator {
 
-    void validateActivationPermission(Account actor, Account target);
-    void validateDeactivationPermission(Account actor, Account target);
+    void validateActivationPermission(Account actor);
+    void validateDeactivationPermission(Account actor);
     void validateBanPermission(Account actor, Account target);
     void validateUnbanPermission(Account actor, Account target);
     void validateRoleChangePermission(Account actor, Account target, Role role);

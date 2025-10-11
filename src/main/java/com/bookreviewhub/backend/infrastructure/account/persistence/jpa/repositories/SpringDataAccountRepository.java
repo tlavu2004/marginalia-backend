@@ -15,4 +15,7 @@ public interface SpringDataAccountRepository extends JpaRepository<AccountEntity
     // Existence check methods
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
+
+    // Aggregate/Statistic methods
+    long countByRole(String role);
 }

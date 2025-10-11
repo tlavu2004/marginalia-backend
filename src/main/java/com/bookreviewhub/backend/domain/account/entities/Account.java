@@ -116,12 +116,12 @@ public class Account {
         this.lastLoginAt = LocalDateTime.now();
     }
 
-    public void ban() {
-        if (this.status == Status.BANNED) {
-            throw new IllegalStateException("Account is already banned.");
+    public void activate() {
+        if (this.status == Status.ACTIVE) {
+            throw new IllegalStateException("Account is already active.");
         }
 
-        this.status = Status.BANNED;
+        this.status = Status.ACTIVE;
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -134,9 +134,18 @@ public class Account {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public void activate() {
-        if (this.status == Status.ACTIVE) {
-            throw new IllegalStateException("Account is already active.");
+    public void ban() {
+        if (this.status == Status.BANNED) {
+            throw new IllegalStateException("Account is already banned.");
+        }
+
+        this.status = Status.BANNED;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void unban() {
+        if (this.status == Status.ACTIVE || this.status == Status.INACTIVE) {
+            throw new IllegalStateException("Account is already unbanned.");
         }
 
         this.status = Status.ACTIVE;

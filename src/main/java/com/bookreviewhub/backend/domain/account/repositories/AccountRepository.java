@@ -1,6 +1,7 @@
 package com.bookreviewhub.backend.domain.account.repositories;
 
 import com.bookreviewhub.backend.domain.account.entities.Account;
+import com.bookreviewhub.backend.domain.account.enums.Role;
 import com.bookreviewhub.backend.domain.account.valueobjects.AccountId;
 import com.bookreviewhub.backend.domain.account.valueobjects.Email;
 import com.bookreviewhub.backend.domain.account.valueobjects.Username;
@@ -23,4 +24,7 @@ public interface AccountRepository {
     // Persistence methods
     Account save(Account account);
     void delete(AccountId id);
+
+    // Aggregate/Statistic methods
+    long countByRole(Role role);
 }

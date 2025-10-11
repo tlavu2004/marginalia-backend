@@ -1,6 +1,7 @@
 package com.bookreviewhub.backend.infrastructure.account.adapters;
 
 import com.bookreviewhub.backend.domain.account.entities.Account;
+import com.bookreviewhub.backend.domain.account.enums.Role;
 import com.bookreviewhub.backend.domain.account.repositories.AccountRepository;
 import com.bookreviewhub.backend.domain.account.valueobjects.AccountId;
 import com.bookreviewhub.backend.domain.account.valueobjects.Email;
@@ -70,5 +71,11 @@ public class JpaAccountRepositoryAdapter implements AccountRepository {
     @Override
     public void delete(AccountId id) {
         springDataAccountRepository.deleteById(id.value());
+    }
+
+    // Aggregate/Statistic methods
+    @Override
+    public long countByRole(Role role) {
+        return springDataAccountRepository.countByRole(role.name());
     }
 }
