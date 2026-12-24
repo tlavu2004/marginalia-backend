@@ -3,7 +3,7 @@
 
 /* ACCOUNTS */
 CREATE TABLE IF NOT EXISTS accounts (
-    id BIGINT UNSIGNED NOT NULL,
+    id CHAR(26) NOT NULL,
     username VARCHAR(20) NOT NULL,
     hashed_password VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS accounts (
     last_name VARCHAR(50) NOT NULL,
     provider ENUM('LOCAL', 'GOOGLE', 'FACEBOOK') DEFAULT 'LOCAL',
     provider_id VARCHAR(255) DEFAULT NULL,
-    avatar_id BIGINT UNSIGNED DEFAULT NULL,
+    avatar_id CHAR(26) DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_login_at TIMESTAMP DEFAULT NULL,
     updated_at TIMESTAMP DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
@@ -47,12 +47,12 @@ CREATE TABLE IF NOT EXISTS accounts (
     INDEX idx_accounts_status (status),
     INDEX idx_accounts_provider (provider),
     INDEX idx_accounts_last_login (last_login_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* ACCOUNT_AVATARS */
 CREATE TABLE IF NOT EXISTS account_avatars (
-    id BIGINT UNSIGNED NOT NULL,
-    account_id BIGINT UNSIGNED NOT NULL,
+    id CHAR(26) NOT NULL,
+    account_id CHAR(26) NOT NULL,
     version INT UNSIGNED NOT NULL,
     url VARCHAR(511) NOT NULL,
     source ENUM('CLOUDINARY', 'DICEBEAR', 'OAUTH2') NOT NULL DEFAULT 'CLOUDINARY',
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS account_avatars (
     -- Indexes
     INDEX idx_account_avatars_account_id_uploaded_at (account_id, uploaded_at DESC),
     INDEX idx_account_avatars_deleted_at (deleted_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* CURRENCIES */
 CREATE TABLE IF NOT EXISTS currencies (
@@ -106,11 +106,11 @@ CREATE TABLE IF NOT EXISTS currencies (
     -- Indexes
     INDEX idx_currencies_name (name),
     INDEX idx_currencies_is_active (is_active)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* BOOKS */
 CREATE TABLE IF NOT EXISTS books (
-    id BIGINT UNSIGNED NOT NULL,
+    id CHAR(26) NOT NULL,
     title VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL,
     description TEXT,
@@ -137,18 +137,18 @@ CREATE TABLE IF NOT EXISTS books (
 
     FULLTEXT ftx_books_title (title),
     FULLTEXT ftx_books_description (description)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* AUTHORS */
 CREATE TABLE IF NOT EXISTS authors (
-    id BIGINT UNSIGNED NOT NULL,
+    id CHAR(26) NOT NULL,
     name VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL,
     birth_year YEAR DEFAULT NULL,
     death_year YEAR DEFAULT NULL,
     bio TEXT,
     verified BOOLEAN NOT NULL DEFAULT FALSE,
-    merged_into BIGINT UNSIGNED DEFAULT NULL,
+    merged_into CHAR(26) DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP DEFAULT NULL,
@@ -176,12 +176,12 @@ CREATE TABLE IF NOT EXISTS authors (
 
     FULLTEXT ftx_authors_name (name),
     FULLTEXT ftx_authors_bio (bio)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* BOOK_AUTHORS */
 CREATE TABLE IF NOT EXISTS book_authors (
-    book_id BIGINT UNSIGNED NOT NULL,
-    author_id BIGINT UNSIGNED NOT NULL,
+    book_id CHAR(26) NOT NULL,
+    author_id CHAR(26) NOT NULL,
     role ENUM('AUTHOR','COAUTHOR','COMPILER') DEFAULT 'AUTHOR',
     order_index TINYINT UNSIGNED DEFAULT 1,
 
@@ -202,14 +202,14 @@ CREATE TABLE IF NOT EXISTS book_authors (
     INDEX idx_book_authors_book_id (book_id),
     INDEX idx_book_authors_author_id (author_id),
     INDEX idx_book_authors_role (role)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* EDITIONS */
 CREATE TABLE IF NOT EXISTS editions (
-    id BIGINT UNSIGNED NOT NULL,
-    book_id BIGINT UNSIGNED NOT NULL,
+    id CHAR(26) NOT NULL,
+    book_id CHAR(26) NOT NULL,
     isbn VARCHAR(20) DEFAULT NULL,
-    avatar_id BIGINT UNSIGNED DEFAULT NULL,
+    avatar_id CHAR(26) DEFAULT NULL,
     publisher VARCHAR(255),
     published_year YEAR,
     language VARCHAR(50) DEFAULT 'en',
@@ -254,12 +254,12 @@ CREATE TABLE IF NOT EXISTS editions (
     INDEX idx_editions_language (language),
     INDEX idx_editions_format (format),
     INDEX idx_editions_deleted_at (deleted_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* EDITION_IMAGES */
 CREATE TABLE IF NOT EXISTS edition_images (
-    id BIGINT UNSIGNED NOT NULL,
-    edition_id BIGINT UNSIGNED NOT NULL,
+    id CHAR(26) NOT NULL,
+    edition_id CHAR(26) NOT NULL,
     image_url VARCHAR(511) NOT NULL,
     type ENUM('PREVIEW','ILLUSTRATION','AUTHOR','OTHER') DEFAULT 'OTHER',
     alt_text VARCHAR(200) DEFAULT NULL,
@@ -285,12 +285,12 @@ CREATE TABLE IF NOT EXISTS edition_images (
     -- Indexes
     INDEX idx_edition_images_edition_id_type (edition_id, type),
     INDEX idx_edition_images_deleted_at (deleted_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* EDITION_AVATARS */
 CREATE TABLE IF NOT EXISTS edition_avatars (
-    id BIGINT UNSIGNED NOT NULL,
-    edition_id BIGINT UNSIGNED NOT NULL,
+    id CHAR(26) NOT NULL,
+    edition_id CHAR(26) NOT NULL,
     version INT UNSIGNED NOT NULL,
     url VARCHAR(511) NOT NULL,
     uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -312,12 +312,12 @@ CREATE TABLE IF NOT EXISTS edition_avatars (
     -- Indexes
     INDEX idx_edition_avatars_edition_id_uploaded (edition_id, uploaded_at DESC),
     INDEX idx_edition_avatars_deleted_at (deleted_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* EDITION_AUTHORS */
 CREATE TABLE IF NOT EXISTS edition_authors (
-    edition_id BIGINT UNSIGNED NOT NULL,
-    author_id BIGINT UNSIGNED NOT NULL,
+    edition_id CHAR(26) NOT NULL,
+    author_id CHAR(26) NOT NULL,
     role ENUM('EDITOR','TRANSLATOR','ILLUSTRATOR') DEFAULT 'EDITOR',
 
     -- Primary Key
@@ -337,14 +337,14 @@ CREATE TABLE IF NOT EXISTS edition_authors (
     INDEX idx_edition_authors_edition_id (edition_id),
     INDEX idx_edition_authors_author_id (author_id),
     INDEX idx_edition_authors_role (role)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* GENRES */
 CREATE TABLE IF NOT EXISTS genres (
-    id BIGINT UNSIGNED NOT NULL,
+    id CHAR(26) NOT NULL,
     name VARCHAR(255) NOT NULL,
     description TEXT DEFAULT NULL,
-    added_by_account_id BIGINT UNSIGNED,
+    added_by_account_id CHAR(26),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP DEFAULT NULL,
@@ -370,8 +370,8 @@ CREATE TABLE IF NOT EXISTS genres (
 
 /* EDITION_GENRES */
 CREATE TABLE IF NOT EXISTS edition_genres (
-    edition_id BIGINT UNSIGNED NOT NULL,
-    genre_id BIGINT UNSIGNED NOT NULL,
+    edition_id CHAR(26) NOT NULL,
+    genre_id CHAR(26) NOT NULL,
 
     -- Primary Key
     CONSTRAINT pk_edition_genres PRIMARY KEY (edition_id, genre_id),
@@ -389,15 +389,15 @@ CREATE TABLE IF NOT EXISTS edition_genres (
     -- Indexes
     INDEX idx_edition_genres_edition_id (edition_id),
     INDEX idx_edition_genres_genre_id (genre_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* REVIEWS */
 CREATE TABLE IF NOT EXISTS reviews (
-    id BIGINT UNSIGNED NOT NULL,
-    root_review_id BIGINT UNSIGNED NOT NULL,
-    previous_review_id BIGINT UNSIGNED DEFAULT NULL,
-    reviewer_id BIGINT UNSIGNED NOT NULL,
-    edition_id BIGINT UNSIGNED NOT NULL,
+    id CHAR(26) NOT NULL,
+    root_review_id CHAR(26) NOT NULL,
+    previous_review_id CHAR(26) DEFAULT NULL,
+    reviewer_id CHAR(26) NOT NULL,
+    edition_id CHAR(26) NOT NULL,
     content TEXT,
     rating TINYINT UNSIGNED NOT NULL,
     is_spoiler BOOLEAN DEFAULT FALSE,
@@ -434,12 +434,12 @@ CREATE TABLE IF NOT EXISTS reviews (
     INDEX idx_reviews_is_latest (is_latest),
 
     FULLTEXT ftx_reviews_content (content)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 /* REVIEW_VOTES */
 CREATE TABLE IF NOT EXISTS review_votes (
-    root_review_id BIGINT UNSIGNED NOT NULL,
-    account_id BIGINT UNSIGNED NOT NULL,
+    root_review_id CHAR(26) NOT NULL,
+    account_id CHAR(26) NOT NULL,
     vote_type ENUM('UPVOTE', 'DOWNVOTE') NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
@@ -460,5 +460,5 @@ CREATE TABLE IF NOT EXISTS review_votes (
     -- Indexes
     INDEX idx_review_votes_root_review_id_created_at (root_review_id, created_at DESC),
     INDEX idx_review_votes_root_review_id_vote_type (root_review_id, vote_type),
-    INDEX idx_review_votes_account_id (account_id),
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+    INDEX idx_review_votes_account_id (account_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
