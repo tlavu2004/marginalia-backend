@@ -1,12 +1,22 @@
--- USERS
-INSERT INTO users (username, hashed_password, email, role, first_name, middle_name, last_name, status)
+-- This file is used to seed initial data into the database.
+-- Ensure the database is empty before running this script.
+
+-- ACCOUNTS
+INSERT INTO accounts (username, hashed_password, email, role, first_name, middle_name, last_name, provider)
 VALUES
-('user01', '$2a$12$z0xmm/0lJH4MGGmaCjWobOoaOnQe/2H2GJMtjGCz9ctJa77UEE19W', 'user01@example.com', 'USER', 'Alice', NULL, 'User', 'ACTIVE'), -- Password: User@123
-('moderator01', '$2a$12$bmO1W0KqlW6Dujdhi3Xe1eNjwL/8TvgDV4Cg4XhF7v62wGiucxqLC', 'moderator01@example.com', 'MODERATOR', 'Bob', NULL, 'Mod', 'ACTIVE'), -- Password: Moderator@123
-('admin01', '$2a$12$mic4.JVbhElG4/7dO7bzSuYNePadzv4M8US3Y.6NFuF4nTzgMBEL2', 'admin01@example.com', 'ADMIN', 'Carol', NULL, 'Admin', 'ACTIVE'); -- Password: Admin@123
+('user01', '$2a$12$z0xmm/0lJH4MGGmaCjWobOoaOnQe/2H2GJMtjGCz9ctJa77UEE19W', 'user01@example.com', 'USER', 'Alice', NULL, 'User', 'LOCAL'), -- Password: User@123
+('moderator01', '$2a$12$bmO1W0KqlW6Dujdhi3Xe1eNjwL/8TvgDV4Cg4XhF7v62wGiucxqLC', 'moderator01@example.com', 'MODERATOR', 'Bob', NULL, 'Mod', 'LOCAL'), -- Password: Moderator@123
+('admin01', '$2a$12$mic4.JVbhElG4/7dO7bzSuYNePadzv4M8US3Y.6NFuF4nTzgMBEL2', 'admin01@example.com', 'ADMIN', 'Carol', NULL, 'Admin', 'LOCAL'); -- Password: Admin@123
+
+-- ACCOUNT_AVATARS
+INSERT INTO account_avatars (account_id, version, url, source)
+VALUES
+(1, 1, 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alice', 'DICEBEAR'),
+(2, 1, 'https://api.dicebear.com/7.x/avataaars/svg?seed=Bob', 'DICEBEAR'),
+(3, 1, 'https://api.dicebear.com/7.x/avataaars/svg?seed=Carol', 'DICEBEAR');
 
 -- GENRES
-INSERT INTO genres (name, added_by_user_id)
+INSERT INTO genres (name, added_by_account_id)
 VALUES
 ('Science Fiction', 2),
 ('Fantasy', 2),
@@ -17,7 +27,7 @@ VALUES
 ('Biography', 1);
 
 -- BOOKS
-INSERT INTO books (title, author, published_year, description, added_by_user_id)
+INSERT INTO books (title, author, published_year, description, added_by_account_id)
 VALUES
 ('Dune', 'Frank Herbert', 1965, 'Epic sci-fi about politics and power.', 1),
 ('1984', 'George Orwell', 1949, 'Dystopian novel about surveillance.', 2),
@@ -47,7 +57,7 @@ VALUES
 ('An insightful look into the life of a tech legend.', 5, 1, 5);
 
 -- REVIEW_VOTES
-INSERT INTO review_votes (review_id, user_id, vote_type)
+INSERT INTO review_votes (review_id, account_id, vote_type)
 VALUES
 (1, 2, 'UPVOTE'),
 (2, 3, 'UPVOTE'),

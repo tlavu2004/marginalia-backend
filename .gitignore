@@ -32,5 +32,11 @@ build/
 ### VS Code ###
 .vscode/
 
-### Environment ###
+### Spring Boot sensitive configs ###
 .env
+.env.dev
+.env.staging
+.env.prod
+.env.local
+.env.*.local
+!.env.example
