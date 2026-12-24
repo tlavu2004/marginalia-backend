@@ -1,11 +1,12 @@
 # Contributing to Marginalia
 
-Use MRG as the project key. Track task numbers in pull requests until a dedicated tracker is introduced.
+Use `MRG` as the project key and keep task numbers distinct across the backend and frontend.
 
-1. Branch from main for each task. For example, use feat/mrg-3-catalog or fix/mrg-4-registration.
-2. Use Conventional Commits on the branch, for example feat(catalog): add paginated book listing.
-3. Open a pull request for review. Keep main updated through reviewed pull requests and use squash merge.
-4. Set the squash commit title to the task key and a sentence-case summary, for example [MRG-3] Add paginated book listing.
-5. Run the Maven wrapper verify goal on Java 21 before merging backend changes. Include MySQL migration verification when a change touches the schema.
+1. Start a task branch from an up-to-date `main`. Use a name such as `feat/mrg-12-book-catalog`, `fix/mrg-11-auth-build`, or `docs/mrg-10-blueprint`.
+2. Use Conventional Commits with a scope on task branches. Examples include `feat(catalog): add paginated book listing`, `fix(auth): handle invalid credentials`, and `docs(readme): clarify local setup`. Sign commits with GPG.
+3. Open a pull request targeting `main` and request review. Send changes to `main` through pull requests.
+4. Use `[MRG-<number>] <Description>` for both the PR title and the squash commit title. Start the description with a capital letter. For example, use `[MRG-12] Add paginated book listing`.
+5. After approval, squash merge and check that GitHub uses the agreed title.
+## Backend checks
 
-MRG-1 covers the account foundation squash. MRG-2 covers the blueprint, architecture and workflow review.
+Run the Maven wrapper verify goal on Java 21 for code changes. When a change touches the schema, also verify the Flyway migrations on MySQL.
